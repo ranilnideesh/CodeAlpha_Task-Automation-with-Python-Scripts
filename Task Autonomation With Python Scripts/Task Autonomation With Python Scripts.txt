@@ -1,0 +1,54 @@
+import os
+import shutil
+import re
+from pathlib import Path
+
+def move_jpg_files(source_folder, dest_folder):
+    """
+    Move all .jpg and .JPG files from source_folder to dest_folder
+    """
+    # Create destination folder if it doesn't exist
+    Path(dest_folder).mkdir(parents=True, exist_ok=True)
+    
+    moved_count = 0
+    jpg_pattern = re.compile(r'.*\.(jpg|JPG|jpeg|JPEG)$', re.IGNORECASE)
+    
+    print(f"Scanning {source_folder} for image files...")
+    
+    for filename in os.listdir(source_folder):
+        if jpg_pattern.match(filename):
+            source_path = os.path.join(source_folder, filename)
+            dest_path = os.path.join(dest_folder, filename)
+            
+            # Handle duplicate filenames by adding number
+            counter = 1
+            original_dest = dest_path
+            while os.path.exists(dest_path):
+                name, ext = os.path.splitext(original_dest)
+                dest_path = f"{name}_{counter}{ext}"
+                counter += 1
+            
+            shutil.move(source_path, dest_path)
+            print(f"Moved: {filename} -> {os.path.basename(dest_path)}")
+            moved_count += 1
+    
+    print(f"\n✅ Task complete! Moved {moved_count} image files.")
+
+def main():
+    print("=== JPG File Organizer ===")
+    print("Automates moving all JPG files from one folder to another.")
+    
+    source = input("Enter source folder path (or press Enter for current directory): ").strip()
+    if not source:
+        source = "."
+    
+    dest = input("Enter destination folder name (creates if missing): ").strip() or "organized_images"
+    
+    if not os.path.exists(source):
+        print(f"❌ Source folder '{source}' does not exist!")
+        return
+    
+    move_jpg_files(source, dest)
+
+if __name__ == "__main__":
+    main()
